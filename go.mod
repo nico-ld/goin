@@ -1,3 +1,3 @@
-module github.com/nico-ld/goin
+module goin
 
 go 1.27.4

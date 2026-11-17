@@ -1,21 +1,16 @@
 package main
 
 import (
-	"fmt"
-	"flag"
 	"os"
+
+	"goin/src/parser"
 )
 
 func main() {
 	if (len(os.Args) < 2) {
-		usage()
+		parser.Usage()
 		os.Exit(2)
 	}
 
-	fmt.Println(os.Args[1:])
-}
-
-func usage() {
-	fmt.Fprintf(os.Stderr, "Usage: [flags] <name>\n\n")
-	flag.PrintDefaults()
+	parser.PrintArg(os.Args[1])
 }
