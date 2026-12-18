@@ -15,9 +15,6 @@ typeset -g SUCCESS="\033[32mSUCCESS\033[0m"
 # goin dir emplacement
 typeset -g GOIN_DIR="${${(%):-%x}:A:h}"
 
-# 
-# _update_config_file() -> modify .goin_config to always keep goin -l and goin -b working
-# 
 _update_config_file() {
     sed -i "s|^LAST_PATH=\".*\"|LAST_PATH=\"$1\"|" "$config_file"
 }
@@ -73,6 +70,8 @@ _reset_temp_flag() {
 }
 
 _update_message(){
+    return
+
 	if grep -q 'UPDATE_AVAILABLE="true"' "$config_file"; then
 		echo "goin: $INFO: An update is available, run : goin --update to install it"
 	fi
