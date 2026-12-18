@@ -8,7 +8,7 @@ type longCommand struct {
 
 var longCommands = map[string]longCommand{
 	"--help":			{CmdManual, 0, ""},
-	"--set-aias":		{CmdSetAlias, 2, "Usage: goin --set-alias <name> <~/path/from/home>"},
+	"--set-alias":		{CmdSetAlias, 2, "Usage: goin --set-alias <name> <~/path/from/home>"},
 	"--unset-alias":	{CmdUnsetAlias, 1, "Usage: goin --unset_alias <name>"},
 	"--list-alias":		{CmdListAlias, 0, ""},
 	"--set-ls":			{CmdSetLS, 0, ""},
