@@ -88,7 +88,7 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	if cfg.Version > currentVersion {
-		return nil, fmt.Errorf("%s: written by a newer goin (config version %d, this goin knows %d)",
+		return nil, fmt.Errorf("%s: written by a newer goin (config version %s, this goin knows %s)",
 			path, cfg.Version, currentVersion)
 	}
 	cfg.Version = currentVersion

@@ -5,19 +5,34 @@ import (
 	"fmt"
 	"os"
 
+	"goin/src/alias"
 	"goin/src/config"
 	"goin/src/parser"
 	"goin/src/prompt"
 	"goin/src/research"
 )
 
-const errorTag = "\033[31mERROR\033[0m"
+const (
+	errorTag	= "\033[31mERROR\033[0m"
+	infoTag		= "\033[34INFO\033[0m"
+	successTag	= "\033[32SUCCESS\033[0m"
+)
+
+// say prints a tagged message on STDERR
+// Rule: STDOUT is only for results (a path to cd to, the alias list).
+func say(tag, format string, a ...any) {
+	fmt.Fprintf(os.Stderr, "goin: %s: %s\n", tag, fmt.Sprintf(format, a...))
+}
+
+func fail(err error) int {
+	say(errorTag, "%v", err)
+	return 1
+}
 
 func main() {
 	cfg, err := config.Open()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "goin: %s: %v\n", errorTag, err)
-		os.Exit(1)
+		os.Exit(fail(err))
 	}
 
 	p := parser.Parser{IsAlias: cfg.IsAlias}
@@ -27,14 +42,13 @@ func main() {
 		var ue *parser.UsageError
 
 		if (errors.As(err, &ue)) {
-			fmt.Fprintf(os.Stderr,"goin: %s: %s\n", errorTag, ue.Msg)
+			say(errorTag,"%s", ue.Msg)
 			if (ue.Usage != "") {
 				fmt.Fprintln(os.Stderr, ue.Usage)
 			}
 			os.Exit(ue.Code)
 		}
-		fmt.Fprintln(os.Stderr, "goin:", err)
-		os.Exit(1)
+		os.Exit(fail(err))
 	}
 	os.Exit(run(req, cfg))
 }
@@ -43,17 +57,48 @@ func run(req parser.Request, cfg *config.Config) int {
 	switch req.Command {
 		case parser.CmdGo:
 			goTo(req)
+
 		case parser.CmdAlias:
-			fmt.Printf("TODO jump to alias %q\n", req.Args[0])
+			path, err := alias.Resolve(cfg, req.Args[0])
+			if err != nil {
+				return fail(err)
+			}
+			fmt.Println(path)
+
+		case parser.CmdSetAlias:
+			e, err := alias.Set(cfg, req.Args[0], req.Args[1])
+			if err != nil {
+				return fail(err)
+			}
+			say(successTag, "alias added: goin %s -> %s", e.Name, e.Path)
+
+		case parser.CmdUnsetAlias:
+			e, err := alias.Unset(cfg, req.Args[0])
+			if err != nil {
+				return fail(err)
+			} else if e == (alias.Entry{}) {
+				say(infoTag, "No alias named: %s", req.Args[0])
+			} else {
+				say(successTag, "alias removed: goin %s -> %s", e.Name, e.Path)
+			}
+
+		case parser.CmdListAlias:
+			if len(cfg.Aliases) == 0 {
+				say (infoTag, "no alias defined, add one with: goin --set-alias <name> <path>")
+				break
+			}
+			alias.Print(os.Stdout, cfg)
+
 		case parser.CmdSetLS, parser.CmdUnsetLS:
 			cfg.LS = req.Command == parser.CmdSetLS
 			if err := cfg.Save(); err != nil {
-				fmt.Fprintf(os.Stderr, "goin: %s: %v\n", cfg.LS)
-				return 1
+				return fail(err)
 			}
 			fmt.Fprintf(os.Stderr, "goin: ls after cd: %v\n", cfg.LS)
+
 		case parser.CmdHelp:
 			fmt.Println("TODO short help")
+
 		case parser.CmdManual:
 			fmt.Println("TODO man page")
 
