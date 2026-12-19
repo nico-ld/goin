@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"goin/src/config"
 	"goin/src/parser"
 	"goin/src/prompt"
 	"goin/src/research"
@@ -13,7 +14,13 @@ import (
 const errorTag = "\033[31mERROR\033[0m"
 
 func main() {
-	p := parser.Parser{IsAlias: func(arg string) bool {return arg == "-work"}}
+	cfg, err := config.Open()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "goin: %s: %v\n", errorTag, err)
+		os.Exit(1)
+	}
+
+	p := parser.Parser{IsAlias: cfg.IsAlias}
 
 	req, err := p.Parse(os.Args[1:])
 	if (err != nil) {
@@ -29,15 +36,22 @@ func main() {
 		fmt.Fprintln(os.Stderr, "goin:", err)
 		os.Exit(1)
 	}
-	os.Exit(run(req))
+	os.Exit(run(req, cfg))
 }
 
-func run(req parser.Request) int {
+func run(req parser.Request, cfg *config.Config) int {
 	switch req.Command {
 		case parser.CmdGo:
 			goTo(req)
 		case parser.CmdAlias:
 			fmt.Printf("TODO jump to alias %q\n", req.Args[0])
+		case parser.CmdSetLS, parser.CmdUnsetLS:
+			cfg.LS = req.Command == parser.CmdSetLS
+			if err := cfg.Save(); err != nil {
+				fmt.Fprintf(os.Stderr, "goin: %s: %v\n", cfg.LS)
+				return 1
+			}
+			fmt.Fprintf(os.Stderr, "goin: ls after cd: %v\n", cfg.LS)
 		case parser.CmdHelp:
 			fmt.Println("TODO short help")
 		case parser.CmdManual:
