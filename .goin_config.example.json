@@ -1,8 +1,0 @@
-{
-  "version": "3.0.0",
-  "ls": true,
-  "aliases": {
-    "-work": "~/path/to/dir",
-    "-gf": "~/path/to/goin/code"
-  }
-}
