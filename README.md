@@ -19,7 +19,33 @@ source ~/.zshrc
 
 ### Go
 
-The second version is in Go. **This isn't stable and not ended** ! It is available on the latest Release.
+> [REMINDER](#installation): The second version is in Go. **This isn't stable and not ended** !
+
+## Prerequisites
+
+Before building or running Goin, make sure you have the following installed:
+
+- **[Go](https://go.dev/dl/)** — version **1.27.4 or later**.
+
+You can check your installed Go version with:
+
+```bash
+go version
+```
+
+Then the below command will build the executable
+
+```bash
+git clone https://github.com/nico-ld ~/.goin
+cd ~/.goin && go build -o goin-bin -ldflags="-s -w" . && cd - > /dev/null
+```
+
+Once that is done, it is up to you to create your own alias. The executable print the destination in **stdout** so your alias should read it and call `cd` on it.  
+Here an example:
+```shell
+alias goin="cd \"$(goin-bin "$@")\""
+```
+> Works only if `goin-bin` is in $PATH
 
 **What is missing ?**
 
