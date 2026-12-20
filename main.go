@@ -7,6 +7,8 @@ import (
 
 	"goin/src/alias"
 	"goin/src/config"
+	"goin/src/help"
+	"goin/src/manual"
 	"goin/src/parser"
 	"goin/src/prompt"
 	"goin/src/research"
@@ -14,8 +16,8 @@ import (
 
 const (
 	errorTag	= "\033[31mERROR\033[0m"
-	infoTag		= "\033[34INFO\033[0m"
-	successTag	= "\033[32SUCCESS\033[0m"
+	infoTag		= "\033[34mINFO\033[0m"
+	successTag	= "\033[32mSUCCESS\033[0m"
 )
 
 // say prints a tagged message on STDERR
@@ -56,7 +58,7 @@ func main() {
 func run(req parser.Request, cfg *config.Config) int {
 	switch req.Command {
 		case parser.CmdGo:
-			goTo(req)
+			return goTo(req)
 
 		case parser.CmdAlias:
 			path, err := alias.Resolve(cfg, req.Args[0])
@@ -97,10 +99,13 @@ func run(req parser.Request, cfg *config.Config) int {
 			fmt.Fprintf(os.Stderr, "goin: ls after cd: %v\n", cfg.LS)
 
 		case parser.CmdHelp:
-			fmt.Println("TODO short help")
+			help.PrintHelp()
 
 		case parser.CmdManual:
-			fmt.Println("TODO man page")
+			err := manual.Show()
+			if err != nil {
+				return fail(err)
+			}
 
 		default:
 			fmt.Printf("TODO %s %v\n", req.Command, req.Args)

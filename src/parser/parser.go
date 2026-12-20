@@ -25,14 +25,14 @@ func (p *Parser) Parse(args []string) (Request, error) {
 				return p.parseLong(args, i, req.Options)
 
 			case strings.HasPrefix(arg, "-"):
-				if (p.IsAlias != nil) {
+				if p.IsAlias != nil && p.IsAlias(arg) {
 					return Request{Command: CmdAlias, Args: []string{arg}, Options: req.Options}, nil
 				}
 				done, err := parseShort(arg, &req)
-				if (err != nil) {
+				if err != nil {
 					return Request{}, err
 				}
-				if (done) {
+				if done {
 					return req, nil
 				}
 
@@ -47,19 +47,19 @@ func (p *Parser) Parse(args []string) (Request, error) {
 
 func (p *Parser) parseLong(args []string, pos int, opts Options) (Request, error) {
 	name := args[pos]
-	if (pos != 0) {
+	if pos != 0 {
 		return Request{}, usageErr(1, "", "%s have to be used alone", name)
 	}
 	lc, ok := longCommands[name]
-	if (!ok) {
+	if !ok {
 		return Request{}, usageErr(1, "", "%s: Unknown option", name)
 	}
 	rest := args[1:]
-	if (len(rest) < lc.minArgs) {
+	if len(rest) < lc.minArgs {
 		return Request{}, usageErr(1, lc.usage, "missing arguments")
 	}
 	req := Request{Command: lc.command, Options: opts}
-	if (lc.minArgs > 0) {
+	if lc.minArgs > 0 {
 		req.Args = rest [:lc.minArgs]
 	}
 	return req, nil
