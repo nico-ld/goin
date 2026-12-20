@@ -1,17 +1,32 @@
 # goin
 ## Description
-This is a small function to add to your '_.zshrc_'. It allows you to go to any directory from anywhere _(because `cd ../../directory` is too long)_.
+Goin is a command that increase your navigation speed in your terminal. As typing `cd path/to/dest` is slow and can be really long, just type `goin dest` and that's it ! As the most part of time you navigate only inside `/home/user`, the research start from here, so you can't jump in `/tmp`.
 
-## Install
-Currently, this command is only avaible on **zsh** terminal.  
-You can install it manually by cloning this repository and adding in your '_.zshrc_' file this line :
+## Installation
+
+> **⚠️ WARNING ⚠️**: I'm currently working on a total refactor, so some bugs may be in there. Also the installation and update management are missing. If you install it now, check this [repo](https://github.com/nico-ld/goin) for the coming days. thanks <3
+
+If you still want to install it right now, two version in two language are available.
+
+### Zsh
+
+First version is on zsh, this is less optimized, but it works. The below command will install it:
+
 ```bash
-source ~/GIT_REPO/goin.zsh
+git clone https://github.com/nico-ld/goin ~/.goin && echo "source ~/.goin" >> ~/.zshrc
+source ~/.zshrc
 ```
-Or simply run this command :
-```bash
-git clone https://github.com/nico-ld/goin.git ~/.goin_function && echo "source ~/.goin_function/goin.zsh" >> ~/.zshrc && source ~/.zshrc
-```
+
+### Go
+
+The second version is in Go. **This isn't stable and not ended** ! It is available on the latest Release.
+
+**What is missing ?**
+
+- _The installation script_: The difference between between the two version is Go use an executable, so any movement are in child process. In pratical terms, when you want to move in a directory, the child move inside it, but not you. So the installation script should change this and add a `cd target` in your bashrc (or other config file).  
+_This is the current hypothesis, it may changes in the future._
+
+- _The update management_: This project isn't finish, I want to add some useful features to this command, so the update management will warn you that a new version is available and install it for you.
 
 ## Usage
 To use this function, you just need to specify which directory you want to go to. It can be a directory name, a relative path, or an absolute path (although using an absolute path is basically just a regular `cd`).
